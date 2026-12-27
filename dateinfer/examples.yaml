@@ -209,3 +209,17 @@ examples:
   - Jan 5 31
   - Feb 6 30
 ...
+---
+name: ISO 8601 week date
+format: "%G-W%V-%u"
+examples:
+  - !!str 2014-W03-6
+  - !!str 2015-W10-2
+...
+---
+name: ISO 8601 week without weekday
+format: "%G-W%V"
+examples:
+  - !!str 2014-W03
+  - !!str 2015-W10
+...

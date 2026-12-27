@@ -18,6 +18,8 @@ TIMEZONE_DEPENDENT = {
 KNOWN_UNPARSEABLE = TIMEZONE_DEPENDENT | {
     # The example 13.2.8 has a one-digit year; %y requires two digits.
     'German (Traditional, Short) dd.mm.yy',
+    # strptime needs a weekday to turn an ISO week into a calendar date.
+    'ISO 8601 week without weekday',
 }
 
 
@@ -366,6 +368,32 @@ class TestTextualMonthTwoDigitYear(unittest.TestCase):
 class TestYearFirstDates(unittest.TestCase):
     def testIsoDatetimeHourIsNotRewrittenAsDay(self):
         self.assertEqual('%Y-%m-%dT%I:%M:%S', infer(['2014-01-11T12:21:05']))
+
+
+class TestISOWeekDates(unittest.TestCase):
+    def testISOWeekDatesUseTheWeekYear(self):
+        examples = ['2014-W03-6', '2015-W10-2', '2020-W53-7', '2025-W01-1']
+        inferred = infer(examples)
+
+        self.assertEqual('%G-W%V-%u', inferred)
+        self.assertEqual([datetime(2014, 1, 18), datetime(2015, 3, 3),
+                          datetime(2021, 1, 3), datetime(2024, 12, 30)],
+                         [datetime.strptime(s, inferred) for s in examples])
+
+    def testWeekWithoutWeekday(self):
+        inferred = infer(['2014-W03', '2015-W10'])
+        self.assertEqual('%G-W%V', inferred)
+        self.assertEqual(datetime(2014, 1, 13), datetime.strptime('2014-W03-1', inferred + '-%u'))
+
+    def testTrailingTimeIsPreserved(self):
+        example = '2020-W53-7T13:02:24'
+        inferred = infer([example])
+        self.assertEqual('%G-W%V-%uT%H:%M:%S', inferred)
+        self.assertEqual(datetime(2021, 1, 3, 13, 2, 24), datetime.strptime(example, inferred))
+
+    def testWeekMarkerIsRequired(self):
+        self.assertEqual('%Y-%m-%d', infer(['2014-03-06', '2015-10-02']))
+        self.assertNotIn('%V', infer(['2014-X03-6', '2015-X10-2']))
 
 
 class TestCompactDates(unittest.TestCase):

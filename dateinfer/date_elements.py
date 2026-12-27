@@ -95,6 +95,26 @@ class CompactDateTime(DateElement):
         return True
 
 
+class _ISOWeekField(DateElement):
+    """Numeric rewrite targets identified by the W marker, not by digits alone."""
+
+    @staticmethod
+    def is_numerical():
+        return True
+
+
+class ISOYear(_ISOWeekField):
+    directive = '%G'
+
+
+class ISOWeek(_ISOWeekField):
+    directive = '%V'
+
+
+class ISOWeekday(_ISOWeekField):
+    directive = '%u'
+
+
 class DayOfMonth(DateElement):
     """1 .. 31"""
 

@@ -70,6 +70,12 @@ Compact year-first timestamps containing 14 digits are also recognized:
 '%b-%d-%y'
 ````
 
+ISO week dates such as `2020-W53-7` yield `%G-W%V-%u`. The ISO week year
+can differ from the calendar year. For example, that Sunday was January 3,
+2021. A week without a weekday, such as `2020-W53`, yields `%G-W%V`.
+Python's `strptime` needs a weekday to resolve a week to a specific date.
+To select Monday, append `-1` to the input and `-%u` to the format.
+
 <a name="pandas"></a>Comparison with pandas
 ------------------------------------------
 

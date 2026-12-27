@@ -35,6 +35,13 @@ DATE_ELEMENTS = (AMPM(),
 
 F = Filler  # short-hand to clarify rules
 RULES = [
+    # Match the longer ISO week date before rewriting its year-week prefix.
+    If(Sequence(Year4, F('-'), F('W'), r'\d', F('-'), r'\d'),
+       SwapSequence([Year4, F('-'), F('W'), r'\d', F('-'), r'\d'],
+                    [ISOYear, F('-'), F('W'), ISOWeek, F('-'), ISOWeekday])),
+    If(Sequence(Year4, F('-'), F('W'), r'\d'),
+       SwapSequence([Year4, F('-'), F('W'), r'\d'],
+                    [ISOYear, F('-'), F('W'), ISOWeek])),
     If(Sequence(Year4, F('-'), r'\d', F('-'), r'\d'),
        SwapSequence([Year4, F('-'), r'\d', F('-'), r'\d'],
                     [Year4, F('-'), MonthNum, F('-'), DayOfMonth])),
